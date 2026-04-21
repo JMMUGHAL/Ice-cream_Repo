@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sweet Scoops | Premium Ice Cream</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #fff5f7;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* NAVIGATION */
+        nav {
+            position: fixed;
+            width: 100%;
+            top: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .logo { font-size: 24px; font-weight: bold; color: #ff4da6; }
+        nav a { color: #555; margin-left: 20px; text-decoration: none; font-weight: 600; transition: 0.3s; }
+        nav a:hover { color: #ff4da6; }
+
+        /* HERO */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=1600') center/cover;
+        }
+        .hero h1 { font-size: clamp(40px, 8vw, 80px); text-shadow: 2px 2px 10px rgba(0,0,0,0.3); }
+        .hero button {
+            padding: 15px 40px;
+            font-size: 18px;
+            border: none;
+            background: #ff4da6;
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 10px 20px rgba(255, 77, 166, 0.3);
+        }
+        .hero button:hover { transform: scale(1.1); background: #e03a92; }
+
+        /* SECTIONS */
+        section { padding: 100px 20px; }
+        .container { max-width: 1100px; margin: auto; }
+        h2 { text-align: center; font-size: 36px; margin-bottom: 40px; color: #ff4da6; }
+
+        /* GRID & CARDS */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            padding-bottom: 20px;
+            position: relative;
+        }
+        .card:hover { transform: translateY(-15px); box-shadow: 0 25px 50px rgba(255, 77, 166, 0.2); }
+        .card img { width: 100%; height: 250px; object-fit: cover; transition: 0.5s; }
+        .card:hover img { transform: scale(1.1); }
+        .card h3 { margin-top: 15px; }
+        .card .price { color: #ff4da6; font-weight: bold; font-size: 20px; }
+        
+        .card button {
+            margin-top: 15px;
+            padding: 10px 25px;
+            border: none;
+            background: #ff4da6;
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .card button:active { transform: scale(0.9); }
+
+        /* CART SECTION */
+        #cart {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-top: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 2px dashed #ff9a9e;
+            transition: 0.3s;
+        }
+        /* Highlight cart when item added */
+        .cart-bump { transform: scale(1.02); border-color: #ff4da6 !important; }
+
+        #list li { 
+            list-style: none; 
+            padding: 12px; 
+            border-bottom: 1px solid #eee; 
+            display: flex; 
+            justify-content: space-between;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* WHATSAPP FLOAT WITH BADGE */
+        .whatsapp-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 999;
+        }
+        .whatsapp {
+            background: #25D366;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4da6;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            border: 2px solid white;
+            display: none; /* Hidden if empty */
+        }
+
+        /* FOOTER */
+        footer { background: #2d2d2d; color: white; padding: 60px 20px 20px 20px; margin-top: 50px; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 40px; }
+        .footer-about h3 { color: #ff4da6; margin-bottom: 15px; }
+        .footer-about p { font-size: 14px; line-height: 1.6; color: #bbb; }
+        .footer-links h4, .footer-social h4 { margin-bottom: 20px; font-size: 18px; color: white; }
+        .footer-links ul { list-style: none; }
+        .footer-links a { color: #bbb; text-decoration: none; transition: 0.3s; }
+        .footer-links a:hover { color: #ff4da6; padding-left: 5px; }
+        .social-icons a { display: block; color: #bbb; text-decoration: none; margin-bottom: 10px; transition: 0.3s; }
+        .social-icons a:hover { color: #ff4da6; }
+        .footer-bottom { text-align: center; padding-top: 20px; font-size: 12px; color: #777; }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">🍦 Sweet Scoops</div>
+    <div>
+        <a href="#home">Home</a>
+        <a href="#menu">Menu</a>
+        <a href="#contact">Contact</a>
+    </div>
+</nav>
+
+<section class="hero" id="home">
+    <h1 data-aos="zoom-in">Premium Ice Cream</h1>
+    <p data-aos="fade-up" data-aos-delay="200">Fresh • Creamy • Hand-crafted with Love</p>
+    <button onclick="scrollToMenu()" data-aos="fade-up" data-aos-delay="400">View Flavors</button>
+</section>
+
+<section id="menu">
+    <div class="container">
+        <h2 data-aos="fade-down">Our Delicious Flavors 🍨</h2>
+        <div class="grid">
+            <div class="card" data-aos="fade-up">
+                <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80" alt="Chocolate Ice Cream">
+                <h3>Rich Chocolate</h3>
+                <p class="price">Rs 250</p>
+                <button onclick="add(this, 'Chocolate', 250)">Add to Cart</button>
+            </div>
+            <div class="card" data-aos="fade-up" data-aos-delay="100">
+                <img src="https://images.unsplash.com/photo-1505252585461-04db1eb84625" alt="Strawberry">
+                <h3>Fresh Strawberry</h3>
+                <p class="price">Rs 200</p>
+                <button onclick="add(this, 'Strawberry', 200)">Add to Cart</button>
+            </div>
+            <div class="card" data-aos="fade-up" data-aos-delay="200">
+                <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93" alt="Vanilla">
+                <h3>Classic Vanilla</h3>
+                <p class="price">Rs 180</p>
+                <button onclick="add(this, 'Vanilla', 180)">Add to Cart</button>
+            </div>
+        </div>
+
+        <div id="cart" data-aos="fade-right">
+            <h3>Your Cart 🛒</h3>
+            <ul id="list"><p style="color: #999; margin: 10px 0;">Cart is empty...</p></ul>
+            <h4 style="margin: 20px 0;">Total: <span style="color:#ff4da6">Rs <span id="total">0</span></span></h4>
+            
+            <label>Payment Method:</label>
+            <select id="paymentMethod">
+                <option value="cod">Cash on Delivery</option>
+                <option value="jazzcash">JazzCash</option>
+                <option value="easypaisa">EasyPaisa</option>
+            </select>
+            
+            <button onclick="payNow()" style="width:100%; padding:15px; background:#ff4da6; color:white; border:none; border-radius:10px; cursor:pointer; font-weight:bold;">
+                CONFIRM ORDER
+            </button>
+            <p id="paymentInfo" style="margin-top:15px; text-align:center; font-weight:600;"></p>
+        </div>
+    </div>
+</section>
+
+<section id="contact" style="background:#fff;">
+    <div class="container">
+        <h2 data-aos="fade-down">Visit Our Parlor 📍</h2>
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3401.5367809632863!2d74.3414022!3d31.5107936!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzHCsDMwJzM4LjkiTiA3NMKwMjAnMjkuMSJF!5e0!3m2!1sen!2s!4v1620000000000!5m2!1sen!2s" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+    </div>
+</section>
+
+<footer>
+    <div class="container footer-grid">
+        <div class="footer-about">
+            <h3>🍦 Sweet Scoops</h3>
+            <p>Crafting moments of happiness, one scoop at a time. Made with 100% organic dairy and fresh fruits.</p>
+        </div>
+        <div class="footer-links">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#menu">Our Menu</a></li>
+                <li><a href="#contact">Find Us</a></li>
+            </ul>
+        </div>
+        <div class="footer-social">
+            <h4>Follow the Flavor</h4>
+            <div class="social-icons">
+                <a href="#">Instagram</a>
+                <a href="#">Facebook</a>
+                <a href="#">TikTok</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2026 Sweet Scoops Ice Cream Parlor. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<div class="whatsapp-container">
+    <div class="cart-count" id="badge">0</div>
+    <a href="#" class="whatsapp" onclick="checkout()">💬</a>
+</div>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    AOS.init({ duration: 1000, once: true });
+
+    let cart = [];
+    let total = 0;
+
+    function add(btn, name, price) {
+        cart.push({ name, price });
+        total += price;
+        
+        // 1. Update button text temporarily
+        const originalText = btn.innerText;
+        btn.innerText = "Added! ✨";
+        btn.style.background = "#25D366";
+        setTimeout(() => {
+            btn.innerText = originalText;
+            btn.style.background = "#ff4da6";
+        }, 1000);
+
+        // 2. Add visual bump to cart section
+        const cartDiv = document.getElementById('cart');
+        cartDiv.classList.add('cart-bump');
+        setTimeout(() => cartDiv.classList.remove('cart-bump'), 300);
+
+        render();
+    }
+
+    function render() {
+        let list = document.getElementById("list");
+        let badge = document.getElementById("badge");
+        
+        if(cart.length === 0) {
+            list.innerHTML = '<p style="color: #999; margin: 10px 0;">Cart is empty...</p>';
+            badge.style.display = "none";
+        } else {
+            list.innerHTML = "";
+            cart.forEach((i) => {
+                let li = document.createElement("li");
+                li.innerHTML = `<span>${i.name}</span> <span>Rs ${i.price}</span>`;
+                list.appendChild(li);
+            });
+            // Update badge
+            badge.innerText = cart.length;
+            badge.style.display = "flex";
+        }
+        document.getElementById("total").innerText = total;
+    }
+
+    function payNow() {
+        if(cart.length === 0) {
+            alert("Please add items to your cart first!");
+            return;
+        }
+
+        confetti({
+            particleCount: 150,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#ff4da6', '#ff9a9e', '#fad0c4']
+        });
+
+        let method = document.getElementById("paymentMethod").value;
+        let info = document.getElementById("paymentInfo");
+
+        if(method === "cod") {
+            info.innerHTML = "✅ Order Placed! Get ready for sweetness.";
+        } else {
+            info.innerHTML = `✅ Order Pending! Send payment to <strong>03XX-XXXXXXX</strong> & WhatsApp us the screenshot.`;
+        }
+    }
+
+    function checkout() {
+        if(cart.length === 0) {
+            alert("Cart is empty!");
+            return;
+        }
+        let msg = "🍦 *New Order from Sweet Scoops*:%0A%0A";
+        cart.forEach(i => { msg += `- ${i.name}: Rs ${i.price}%0A`; });
+        msg += `%0A*Total: Rs ${total}*`;
+        window.open("https://wa.me/923000000000?text=" + msg);
+    }
+
+    function scrollToMenu() {
+        document.getElementById("menu").scrollIntoView({ behavior: "smooth" });
+    }
+</script>
+
+</body>
+</html>
